@@ -1,6 +1,6 @@
-# 04 — IPS & Security Analysis
+# Phase 4: IPS & Security Analysis
 
-[← Firewall, ACLs & VPN](03-firewall-acl-vpn.md) | [↑ Back to README](README.md)
+[← Firewall, ACLs & VPN](03-firewall-acl-vpn.md) | [↑ Back to README](../README.md)
 
 ---
 
@@ -11,8 +11,8 @@ ACLs and firewalls are reactive; they enforce rules based on what you already kn
 This section covers:
 
 1. **IOS IPS deployment** on the Border Router:  what it does and how it's configured
-2. **Zero Trust analysis** where OriginBank's design aligns with NIST SP 800-207 and where the gaps are
-3. **IPSec cryptography deep-dive** the mechanics behind the VPN security
+2. **Zero Trust analysis**: where OriginBank's design aligns with NIST SP 800-207 and where the gaps are
+3. **IPsec cryptography deep-dive**: the mechanics behind the VPN security
 
 ---
 
@@ -118,7 +118,7 @@ Shows counts of packets inspected, alerts triggered, and packets dropped.
 
 ## Zero Trust Analysis
 
-NIST SP 800-207 defines Zero Trust as an architecture where **no entity is implicitly trusted** every access request is verified regardless of where it originates, whether inside or outside the network perimeter.
+NIST SP 800-207 defines Zero Trust as an architecture where **no entity is implicitly trusted** and every access request is verified regardless of where it originates, whether inside or outside the network perimeter.
 
 OriginBank's design aligns with several Zero Trust principles, but not all of them.
 
@@ -134,7 +134,7 @@ ACL rules are written with the minimum necessary access. The auditor account has
 The DMZ exists precisely because OriginBank assumes the web server *will* be compromised at some point. By placing it outside the HQ security level, a web server breach doesn't become a network breach.
 
 **Encrypted communication**
-All HQ ↔ Branch traffic is encrypted via IPSec. Management sessions use SSH v2. Plaintext protocols (Telnet, HTTP management) are disabled.
+All HQ ↔ Branch traffic is encrypted via IPsec. Management sessions use SSH v2. Plaintext protocols (Telnet, HTTP management) are disabled.
 
 **Continuous monitoring**
 Centralised Syslog + IPS provides visibility into traffic events across the network. Every router ships its logs to a single, protected server.
@@ -153,7 +153,7 @@ The current implementation is a strong **network-layer Zero Trust** baseline. Ma
 
 ---
 
-## IPSec Cryptography Deep-Dive
+## IPsec Cryptography Deep-Dive
 
 Understanding *what* was configured is one thing. Understanding *why it works* is what separates a network engineer from someone who just runs commands.
 
@@ -184,7 +184,7 @@ The pre-shared key (`ORIGINBANK_VPN_PSK`) never travels across the network. It's
 
 ### IKE Phase 2 — Building the Data Tunnel
 
-With Phase 1 protecting the management channel, Phase 2 negotiates the actual IPSec parameters:
+With Phase 1 protecting the management channel, Phase 2 negotiates the actual IPsec parameters:
 
 ```
 crypto ipsec transform-set TS-AES-SHA esp-aes 256 esp-sha-hmac
@@ -227,7 +227,7 @@ Pulling the full design together, OriginBank's network now provides:
 
 | Security Goal | How It's Achieved |
 |--------------|------------------|
-| **Confidentiality** | IPSec AES-256 encrypts all inter-site traffic; SSH encrypts management sessions |
+| **Confidentiality** | IPsec AES-256 encrypts all inter-site traffic; SSH encrypts management sessions |
 | **Integrity** | SHA-HMAC verifies packets aren't tampered with in transit |
 | **Availability** | OSPF reconverges in seconds on path failure; Syslog enables rapid incident response |
 | **Access Control** | ASA security levels + ACLs enforce least-privilege between every zone |
@@ -251,13 +251,13 @@ This design is a strong foundation, but a production deployment would add:
 
 ## Final Verification Checklist
 
-- [ ] `show ip ips all` — basic signatures active and enabled
-- [ ] ICMP flood test triggers IPS alert in Syslog
-- [ ] `show ip ips statistics` — packets inspected counter incrementing
-- [ ] Zero Trust gap analysis documented
-- [ ] VPN traffic inspected in Packet Tracer — ESP header visible on WAN link
-- [ ] `show crypto ipsec sa` — PFS enabled, SA lifetime set to 86400s
+- `show ip ips all` — basic signatures active and enabled
+- ICMP flood test triggers IPS alert in Syslog
+- `show ip ips statistics` — packets inspected counter incrementing
+- Zero Trust gap analysis documented
+- VPN traffic inspected in Packet Tracer — ESP header visible on WAN link
+- `show crypto ipsec sa` — PFS enabled, SA lifetime set to 86400s
 
 ---
 
-[← Firewall, ACLs & VPN](03-firewall-acl-vpn.md) | [↑ Back to README](README.md)
+[← Firewall, ACLs & VPN](03-firewall-acl-vpn.md) | [↑ Back to README](../README.md)

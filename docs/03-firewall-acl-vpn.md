@@ -1,4 +1,4 @@
-# 03 — Firewall, ACLs & VPN
+# Phase 3: Firewall, ACLs & VPN
 
 [← Routing & Segmentation](02-routing-and-segmentation.md) | [Next: IPS & Security Analysis →](04-ips-and-security-analysis.md)
 
@@ -6,19 +6,19 @@
 
 ## Overview
 
-This is where the security posture becomes real. Routing makes traffic flow through firewalls and ACLs decide what's *allowed* to flow. This section covers:
+This is where the security posture becomes real. Routing makes traffic flow; firewalls and ACLs decide what's *allowed* to flow. This section covers:
 
 1. **ASA zone-based firewall policy**: enforcing Zero Trust between DMZ, HQ, and the outside world
 2. **ACL rules**: granular traffic control on each zone boundary
 3. **PAT/NAT**: allowing internal hosts to reach the internet without exposing private addresses
 4. **SSH v2 + AAA**: locking down management access
-5. **Site-to-site IPSec VPN**: encrypting all HQ ↔ Branch traffic
+5. **Site-to-site IPsec VPN**: encrypting all HQ ↔ Branch traffic
 
 ---
 
 ## Cisco ASA — Zone-Based Firewall
 
-The ASA is the perimeter enforcement point. It operates on security levels — higher levels trust lower levels less. Traffic from a lower security level to a higher one is **blocked by default** unless explicitly permitted.
+The ASA is the perimeter enforcement point. It operates on security levels — the higher the level, the more trusted the zone. Traffic from a lower security level to a higher one is **blocked by default** unless explicitly permitted.
 
 | Interface | Zone | Security Level | Network |
 |-----------|------|---------------|---------|
@@ -206,11 +206,11 @@ A successful SSH login confirms the configuration is working. Attempting Telnet 
 
 ---
 
-## Site-to-Site IPSec VPN
+## Site-to-Site IPsec VPN
 
-All traffic between HQ (192.168.0.64/26) and Branch (192.168.0.128/25) must be encrypted. A site-to-site IPSec VPN tunnel handles this; it's transparent to end users and encrypts everything at the network layer.
+All traffic between HQ (192.168.0.64/26) and Branch (192.168.0.128/25) must be encrypted. A site-to-site IPsec VPN tunnel handles this; it's transparent to end users and encrypts everything at the network layer.
 
-### How IPSec Works Here
+### How IPsec Works Here
 
 ```
 HQ PC → HQ Router → [encrypt with AES-256] → WAN → [decrypt] → Branch Router → Branch PC
@@ -218,7 +218,7 @@ HQ PC → HQ Router → [encrypt with AES-256] → WAN → [decrypt] → Branch 
 
 The VPN uses two phases:
 - **IKE Phase 1** — establishes a secure management channel (ISAKMP SA) using a pre-shared key
-- **IKE Phase 2** — negotiates the actual data encryption parameters (IPSec SA) and creates the tunnel
+- **IKE Phase 2** — negotiates the actual data encryption parameters (IPsec SA) and creates the tunnel
 
 ### Step 1 — Define Interesting Traffic (ACL)
 
@@ -323,16 +323,16 @@ In Packet Tracer, you can also inspect a packet at the WAN interface and observe
 
 ## Verification Checklist
 
-- [ ] Ping from external host to `192.168.0.2` fails (private IP not routable)
-- [ ] Ping from external host to `20.20.0.2` succeeds and reaches the web server
-- [ ] HTTP from external host to `20.20.0.2:80` loads the OriginBank page
-- [ ] FTP from external host to DMZ is blocked
-- [ ] ICMP from outside to HQ is blocked
-- [ ] SSH to HQ router succeeds; Telnet is refused
-- [ ] Auditor account cannot access privileged config mode
-- [ ] `show crypto isakmp sa` shows `QM_IDLE` (active tunnel)
-- [ ] `show crypto ipsec sa` shows incrementing encaps/decaps counters
-- [ ] Packet capture on WAN link shows ESP header (encrypted payload)
+- Ping from external host to `192.168.0.2` fails (private IP not routable)
+- Ping from external host to `20.20.0.2` succeeds and reaches the web server
+- HTTP from external host to `20.20.0.2:80` loads the OriginBank page
+- FTP from external host to DMZ is blocked
+- ICMP from outside to HQ is blocked
+- SSH to HQ router succeeds; Telnet is refused
+- Auditor account cannot access privileged config mode
+- `show crypto isakmp sa` shows `QM_IDLE` (active tunnel)
+- `show crypto ipsec sa` shows incrementing encaps/decaps counters
+- Packet capture on WAN link shows ESP header (encrypted payload)
 
 ---
 

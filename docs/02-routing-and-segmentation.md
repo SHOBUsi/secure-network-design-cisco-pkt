@@ -1,4 +1,4 @@
-# 02 — Routing & Segmentation
+# Phase 2: Routing & Segmentation
 
 [← Architecture & IP Design](01-architecture-and-ip-design.md) | [Next: Firewall, ACLs & VPN →](03-firewall-acl-vpn.md)
 
@@ -77,7 +77,7 @@ Neighbor ID     Pri   State       Dead Time   Address         Interface
 show ip route ospf
 ```
 
-You should see `O` (OSPF) entries for every remote subnet HQ sees Branch, Branch sees HQ, and all WAN links are learned automatically.
+You should see `O` (OSPF) entries for every remote subnet: HQ sees Branch, Branch sees HQ, and all WAN links are learned automatically.
 
 ### End-to-End Connectivity Test
 
@@ -224,13 +224,13 @@ A successful ping here confirms traffic is crossing VLAN boundaries correctly th
 
 ## Verification Checklist
 
-- [ ] `show ip ospf neighbor` — all neighbours in `FULL` state
-- [ ] `show ip route ospf` — all remote subnets present in routing table
-- [ ] Ping from HQ PC to Branch PC succeeds
-- [ ] `show vlan brief` — all VLANs active with correct port assignments
-- [ ] `show interfaces trunk` — trunk port carrying all required VLANs
-- [ ] `show ip interface brief` — all sub-interfaces up/up
-- [ ] Inter-VLAN ping from VLAN 20 to VLAN 10 succeeds
+- `show ip ospf neighbor` — all neighbours in `FULL` state
+- `show ip route ospf` — all remote subnets present in routing table
+- Ping from HQ PC to Branch PC succeeds
+- `show vlan brief` — all VLANs active with correct port assignments
+- `show interfaces trunk` — trunk port carrying all required VLANs
+- `show ip interface brief` — all sub-interfaces up/up
+- Inter-VLAN ping from VLAN 20 to VLAN 10 succeeds
 
 ---
 

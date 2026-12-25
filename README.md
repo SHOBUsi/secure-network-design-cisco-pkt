@@ -1,133 +1,82 @@
-# 🔐 Network Security Architecture & Defense Implementation  
+# Secure Multi-Site Network Design in Cisco Packet Tracer
 
-> Designing, configuring, and validating a hardened enterprise network from scratch using Cisco Packet Tracer — covering firewall zoning, VLANs, OSPF, ACLs, IPSec VPN, AAA, and IPS.
+A hands-on lab by Soriful Islam Shoaib: designing, configuring and testing a hardened network for a simulated bank, **OriginBank**, with firewalled zones and an encrypted VPN between sites.
 
-[![Platform](https://img.shields.io/badge/Platform-Cisco%20Packet%20Tracer-blue?style=flat-square)](https://www.netacad.com/courses/packet-tracer)
-[![Routing](https://img.shields.io/badge/Routing-OSPF-green?style=flat-square)]()
-[![VPN](https://img.shields.io/badge/VPN-IPSec%20AES--256-orange?style=flat-square)]()
-[![Firewall](https://img.shields.io/badge/Firewall-Cisco%20ASA-red?style=flat-square)]()
-[![Status](https://img.shields.io/badge/Status-Completed-brightgreen?style=flat-square)]()
+## What I did
 
----
+- Split the network into DMZ, HQ and branch zones, each with its own subnet.
+- Configured OSPF routing, VLANs, 802.1Q trunking and inter-VLAN routing.
+- Set up a Cisco ASA firewall with ACLs and NAT/PAT, so only permitted traffic passes between zones.
+- Connected HQ and the branch with an AES-256 site-to-site IPsec VPN.
+- Replaced Telnet with SSH v2 and AAA for managing devices.
+- Added IOS IPS and a central Syslog server for monitoring.
+- Compared the design with NIST SP 800-207 (Zero Trust) and listed where the gaps are.
 
-## The Problem
+## The problem
 
-OriginBank's existing network had no meaningful security architecture. POP3 and ICMP were exposed on public-facing interfaces. There was no access control between zones, no encrypted management, no inter-site VPN, and no intrusion detection. Any attacker with basic network access could enumerate devices, pivot laterally, and exfiltrate data unchallenged.
+OriginBank's existing network had no real security design. POP3 and ICMP were exposed on public-facing interfaces, and there was no access control between zones, no encrypted management, no VPN between sites and no intrusion detection. An attacker with basic access could list devices, move between them and take data unchallenged. This project redesigns the network from the ground up.
 
-This project redesigns the entire network from the ground up, segmented, hardened, monitored, and encrypted end-to-end.
+## Architecture
 
----
+![Architecture diagram: the ASA firewall separates the DMZ, the HQ LAN and the outside network, and an IPsec VPN links HQ to the branch](docs/images/architecture.svg)
 
-<img width="1660" height="682" alt="Screenshot 2026-05-20 at 14 17 07" src="https://github.com/user-attachments/assets/fdcc9126-5888-4467-b012-0eaf87624745" />
+**Packet Tracer topology**
 
-## What Was Built
+<img width="1660" height="682" alt="Packet Tracer topology showing the DMZ, headquarters, branch, router core and external network" src="https://github.com/user-attachments/assets/fdcc9126-5888-4467-b012-0eaf87624745" />
 
-| Component | Technology |
-|-----------|-----------|
-| Network Simulation | Cisco Packet Tracer |
-| Perimeter Security | Cisco ASA Firewall (zone-based) |
-| Dynamic Routing | OSPF |
-| Network Segmentation | VLANs + 802.1Q Trunking + Inter-VLAN Routing |
-| Access Control | Extended ACLs (router + ASA) |
-| Encrypted Management | SSH v2 + AAA (local) |
-| Site-to-Site Encryption | IPSec VPN — IKEv1, AES-256, SHA-HMAC |
-| Threat Detection | IOS IPS (signature-based) |
-| Core Services | DHCP, DNS, Web (DMZ), Syslog/NTP |
-| Address Translation | PAT/NAT on ASA |
+## Environment
 
----
+| Item | Value |
+| --- | --- |
+| Simulator | Cisco Packet Tracer |
+| Firewall | Cisco ASA (DMZ security level 60, HQ security level 100) |
+| Routing | OSPF |
+| Segmentation | VLANs, 802.1Q trunking, inter-VLAN routing |
+| Access control | Extended ACLs on the routers and the ASA |
+| Device management | SSH v2 and AAA (local) |
+| VPN | IPsec site-to-site: IKEv1, AES-256, SHA-HMAC |
+| Intrusion prevention | IOS IPS (signature-based) |
+| Services | DHCP, DNS, web (DMZ), Syslog/NTP |
+| Address translation | NAT/PAT on the ASA |
 
-## Network Architecture
+### IP plan
 
-The topology is divided into four security zones:
+| Zone | Subnet | Hosts |
+| --- | --- | --- |
+| DMZ | `192.168.0.0/26` | Web server `.2`, Exchange mail server `.3`, public DNS server `.4` |
+| HQ LAN | `192.168.0.64/26` | Internal DNS/DHCP `.66`, Syslog/NTP `.67`, workstations from `.68` |
+| Branch LAN | `192.168.0.128/25` | Branch DNS/DHCP `.130`, workstations from `.131` |
 
-```
-Internet
-    │
-[Cisco ASA Firewall]  ← perimeter enforcement
-    ├── DMZ (Security Level 60)       192.168.0.0/26
-    │     ├── Web Server              192.168.0.2
-    │     ├── Exchange (Mail)         192.168.0.3
-    │     └── Public DNS Server       192.168.0.4
-    │
-    ├── HQ LAN (Security Level 100)   192.168.0.64/26
-    │     ├── Internal DNS/DHCP       192.168.0.66
-    │     ├── Syslog/NTP Server       192.168.0.67
-    │     └── Workstations (DHCP)     192.168.0.68–126
-    │
-    └── Branch LAN (via IPSec VPN)    192.168.0.128/25
-          ├── Branch DNS/DHCP         192.168.0.130
-          └── Workstations (DHCP)     192.168.0.131–254
-```
+## Documentation
 
-The ASA enforces **Zero Trust between zones**, which means no traffic passes unless explicitly permitted.
+| Document | Contents |
+| --- | --- |
+| [Phase 1: Architecture and IP design](docs/01-architecture-and-ip-design.md) | IP plan, DHCP, device hardening, DNS, web and Syslog |
+| [Phase 2: Routing and segmentation](docs/02-routing-and-segmentation.md) | OSPF, VLAN trunking and router-on-a-stick |
+| [Phase 3: Firewall, ACLs and VPN](docs/03-firewall-acl-vpn.md) | ASA zones, ACL rules, NAT/PAT, SSH/AAA and the IPsec VPN |
+| [Phase 4: IPS and security analysis](docs/04-ips-and-security-analysis.md) | IOS IPS, Zero Trust analysis and how the IPsec encryption works |
+| [Packet Tracer file](enterprise-network-security-lab.pkt) | The full lab, ready to open |
 
----
+## Key takeaways
 
-## Walkthrough
+- **OSPF instead of RIPv2:** it converges faster and scales better across several sites.
+- **Web server in the DMZ:** if it is compromised, the ASA blocks traffic from the DMZ to HQ by default, so the attacker is contained.
+- **IPsec instead of plain GRE:** GRE does not encrypt, and traffic between the sites carries sensitive banking data.
+- **SSH instead of Telnet:** Telnet sends passwords in plain text, so one packet capture could expose them.
 
-The full implementation is broken into four detailed sections:
+## Open the lab
 
-| # | Section | What's Covered |
-|---|---------|---------------|
-| 01 | [Architecture & IP Design](01-architecture-and-ip-design.md) | Topology, IP allocation, DHCP, device hardening, DNS/Web/Syslog setup |
-| 02 | [Routing & Segmentation](02-routing-and-segmentation.md) | OSPF, VLAN trunking, inter-VLAN routing (Router-on-a-Stick) |
-| 03 | [Firewall, ACLs & VPN](03-firewall-acl-vpn.md) | ASA zone policy, ACL rules, PAT/NAT, SSH/AAA, site-to-site IPSec VPN |
-| 04 | [IPS & Security Analysis](04-ips-and-security-analysis.md) | IOS IPS deployment, Zero Trust analysis, IPSec cryptography deep-dive |
+1. Install [Cisco Packet Tracer](https://www.netacad.com/courses/packet-tracer) (version 8 or later recommended).
+2. Open `enterprise-network-security-lab.pkt`.
+3. Open the CLI on any device to inspect its configuration.
 
----
-
-## Key Security Decisions
-
-**Why OSPF over RIPv2?**
-Faster convergence and better scalability for a multi-site topology. RIPv2's 30-second update cycle is a liability in a network where routing changes need to propagate immediately.
-
-**Why host the Web Server in the DMZ?**
-If the web server is compromised, the attacker is trapped in the DMZ. They cannot reach the HQ VLAN because the ASA blocks all DMZ → HQ traffic by default (lower security level cannot initiate connections to higher).
-
-**Why IPSec over a simple GRE tunnel?**
-GRE provides no encryption. All inter-site traffic between HQ and Branch carries sensitive banking data — AES-256 encryption with SHA-HMAC authentication is non-negotiable.
-
-**Why replace Telnet with SSH + AAA?**
-Telnet transmits credentials in plaintext. A single packet capture on the management VLAN exposes every device password. SSH v2 with RSA-1024 eliminates that attack vector entirely.
-
----
-
-## Skills Demonstrated
-
-- Enterprise network design and IP addressing strategy
-- Cisco IOS configuration (routers, switches, ASA)
-- Firewall zone policy and layered access control
-- VPN tunnel design and cryptographic configuration
-- Intrusion prevention and centralised log management
-- Security framework analysis (NIST Zero Trust SP 800-207)
-
----
-
-## Getting Started
-
-1. Install [Cisco Packet Tracer](https://www.netacad.com/courses/packet-tracer) (v8.x or later recommended)
-2. Open `enterprise-network-security-lab.pkt`
-3. Use the CLI on any device to inspect configurations
-
-**Useful verification commands:**
-
-| Command | Purpose |
-|---------|---------|
-| `show ip ospf neighbor` | Verify OSPF neighbours in FULL state |
-| `show interfaces trunk` | Confirm VLAN trunk ports |
-| `show crypto isakmp sa` | Verify IKE Phase 1 SA |
-| `show crypto ipsec sa` | Verify IPSec tunnel / packet counters |
-| `show ip ips all` | View active IPS signatures |
+| Command | What it checks |
+| --- | --- |
+| `show ip ospf neighbor` | OSPF neighbours |
+| `show interfaces trunk` | VLAN trunk ports |
+| `show crypto isakmp sa` | VPN phase 1 |
+| `show crypto ipsec sa` | VPN tunnel and packet counters |
+| `show ip ips all` | Active IPS signatures |
 | `show running-config` | Full device configuration |
 
----
-
-## Author
-
-**Soriful Islam Shoaib**   
-[GitHub](https://github.com/SHOBUsi) · [LinkedIn](https://www.linkedin.com/in/soriful-islam-shoaib/)
-
----
-
-> *Simulation built in Cisco Packet Tracer. The `.pkt` file is available in this repository.*
+> This is a simulation, not a production network. Any passwords and keys in the documentation are lab values only.

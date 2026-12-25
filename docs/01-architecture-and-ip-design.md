@@ -1,6 +1,6 @@
-# 01 — Architecture & IP Design
+# Phase 1: Architecture & IP Design
 
-[← Back to README](README.md) | [Next: Routing & Segmentation →](02-routing-and-segmentation.md)
+[← Back to README](../README.md) | [Next: Routing & Segmentation →](02-routing-and-segmentation.md)
 
 ---
 
@@ -208,12 +208,12 @@ Server > Services > Syslog > ON
 
 Before moving on, confirm:
 
-- [ ] All servers respond to ping from their default gateway
-- [ ] DHCP clients on HQ and Branch receive addresses automatically
-- [ ] `nslookup www.originbank.com` resolves correctly from a client PC
-- [ ] Web server is accessible via browser from the HQ VLAN
-- [ ] Syslog server is receiving entries from at least one router
+- All servers respond to ping from their default gateway
+- DHCP clients on HQ and Branch receive addresses automatically
+- `nslookup www.originbank.com` resolves correctly from a client PC
+- Web server is accessible via browser from the HQ VLAN
+- Syslog server is receiving entries from at least one router
 
 ---
 
-[← Back to README](README.md) | [Next: Routing & Segmentation →](02-routing-and-segmentation.md)
+[← Back to README](../README.md) | [Next: Routing & Segmentation →](02-routing-and-segmentation.md)
